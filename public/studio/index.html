@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ko">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+ <meta name="theme-color" content="#16181f">
+ <title>실전 터미널 · Basic Visualized</title>
+ <link rel="icon" href="../mark.svg">
+ <link rel="stylesheet" href="/studio/vendor/xterm.css">
+ <link rel="stylesheet" href="/studio/studio.css">
+ <script type="module" src="/studio/start.js"></script>
+</head>
+<body>
+ <header>
+  <a id="back" href="../" title="강의로 돌아가기"><img src="../mark.svg" alt="" width="29"> <b>Basic Visualized</b><span>강의실로</span></a>
+  <nav id="labs" aria-label="실습 선택"></nav>
+  <div class="tools">
+   <button id="drawer-open" aria-label="파일과 커밋 기록" title="파일과 커밋 기록"></button>
+   <button id="guide-open" aria-label="실습 안내" title="실습 안내"></button>
+   <button id="reset" title="실습 초기화">초기화</button>
+  </div>
+ </header>
+ <main>
+  <button id="veil" aria-label="패널 닫기" hidden></button>
+  <aside id="drawer" aria-label="소스 제어">
+   <div class="topline"><strong id="repo">photo</strong><button id="refresh" aria-label="저장소 새로고침" title="저장소 새로고침">↻</button></div>
+   <div id="branch" class="branch"></div>
+   <div id="changes"></div>
+   <form id="commit">
+    <input id="message" placeholder="커밋 메시지" required aria-label="커밋 메시지" autocomplete="off">
+    <button class="primary" disabled>커밋</button>
+   </form>
+   <details id="tree"><summary>전체 파일</summary><div id="files"></div></details>
+   <section class="history">
+    <div class="topline"><strong>커밋 기록</strong><small id="count"></small></div>
+    <div id="commits"></div>
+   </section>
+  </aside>
+  <div id="center">
+   <section id="viewer">
+    <div id="tabs" class="bar"><div id="title">Preview.java</div><div class="switch">
+     <button id="diff" aria-pressed="true">변경 비교</button><button id="edit" aria-pressed="false">편집</button>
+    </div></div>
+    <div id="context"></div>
+    <div id="panel"></div>
+   </section>
+   <section id="terminal" aria-label="명령어 입력">
+    <div class="bar"><strong id="terminal-label">터미널</strong><small id="exit-code"></small>
+     <div class="term-tools"><button id="history" title="Bash 명령 기록 출력">history</button>
+      <button id="interrupt" title="실행 중단">Ctrl C</button>
+      <button id="clear" title="터미널 화면 지우기" aria-label="터미널 화면 지우기"></button>
+      <button id="grow" title="터미널 크기 전환" aria-label="터미널 크기 전환"></button></div>
+    </div>
+    <div id="screen"></div>
+   </section>
+  </div>
+  <aside id="guide" aria-label="실습 안내"></aside>
+ </main>
+ <footer><span id="ready" role="status">시작 중</span><span id="activity"></span><a href="/studio/vendor/notices.txt" target="_blank" rel="noopener">오픈소스 고지 ↗</a></footer>
+ <div id="loading"><div><img src="../mark.svg" width="44" alt=""><h1>실전 터미널</h1>
+  <p id="progress">실습 환경 불러오는 중</p><div id="meter"></div><small>브라우저 전용 공간에서 실행됩니다. 내 PC의 파일과 분리되어 있습니다.</small>
+  <div id="recovery" hidden><a href="../">강의실로</a> <button id="retry">다시 열기</button> <button id="wipe">실습 초기화</button></div></div></div>
+ <div id="toast" role="status" hidden></div>
+ <noscript>실습하려면 JavaScript를 켜 주세요.</noscript>
+</body></html>

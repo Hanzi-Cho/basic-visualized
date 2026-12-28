@@ -1,0 +1,151 @@
+// Run with npm run dev in another terminal. Fresh browser context, no learner data.
+import {chromium} from 'playwright-core';
+import assert from 'node:assert/strict';
+import {mkdir} from 'node:fs/promises';
+
+const url=process.env.STUDIO_URL||'http://127.0.0.1:4173/studio/';
+const browser=await chromium.launch({channel:process.env.BROWSER_CHANNEL||'chrome'});
+try{
+  const page=await browser.newPage({viewport:{width:1390,height:900}});
+  page.setDefaultTimeout(30000);
+  const errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  const click=s=>page.locator(s).first().click();
+  const wait=(selector,pattern)=>page.waitForFunction(([s,re])=>
+    new RegExp(re).test(document.querySelector(s)?.innerText||''),[selector,pattern]);
+  const ready=()=>wait('#ready','Git 2');
+  const idle=()=>wait('#activity','동기화 완료|병합 진행 중');
+  const cmd=async line=>{
+    await page.locator('.xterm-helper-textarea').focus();
+    await page.keyboard.type(line);
+    await page.keyboard.press('Enter');
+  };
+  await mkdir('test-results',{recursive:true});
+  const capture=name=>page.screenshot({path:'test-results/'+name+'.png'});
+  await page.goto(url);
+  await ready();
+  assert.equal(await page.locator('.file[data-path="Preview.java"]').count(),2);
+  await wait('#panel .line.del','320');
+  await wait('#panel .line.add','640');
+  await capture('studio');
+  await click('[data-kind=index] [data-entry]');
+  await wait('#panel .line.del','160');
+  await wait('#panel .line.add','320');
+  await cmd('git sttus');
+  await wait('#exit-code','exit 1');
+  await wait('#screen','not a git command');
+  await idle();
+  await cmd('history');
+  await wait('#exit-code','exit 0');
+  await wait('#screen',String.raw`1\s+git sttus`);
+  await idle();
+  console.log('Git diff, typo & Bash history OK');
+
+  await cmd('git add Preview.java');
+  const work=page.locator('.file[data-kind=work]');
+  await work.waitFor({state:'detached'});
+  await idle();
+  await click('[data-kind=index] [data-stage]');
+  await work.waitFor();
+  await idle();
+  await click('[data-kind=work] [data-stage]');
+  await work.waitFor({state:'detached'});
+  await idle();
+  await page.fill('#message','미리보기 640px');
+  await click('#commit button');
+  await wait('#panel','미리보기 640px');
+  await click('[data-lab=merge]');
+  await cmd('git merge feature');
+  await wait('#commits','Merge branch');
+  await idle();
+  await cmd('git merge wide');
+  const conflict=page.locator('.file[data-kind=conflict]');
+  await conflict.waitFor();
+  await idle();
+  await capture('conflict');
+  await click('#edit');
+  await click('#ours');
+  const text=await page.inputValue('#editor');
+  assert.match(text,/640/);
+  assert.doesNotMatch(text,/<<<<<<<|960/);
+  await click('#save');
+  await page.locator('#save').waitFor({state:'detached'});
+  await idle();
+  await cmd('git add Preview.java');
+  await conflict.waitFor({state:'detached'});
+  await idle();
+  await cmd('git commit -m "choose ours"');
+  await wait('#commits','choose ours');
+  await idle();
+  await click('.node.merged');
+  await wait('#panel','부모 2개');
+  await capture('merged');
+  await page.reload();
+  await ready();
+  await wait('#commits','choose ours');
+  console.log('Stage, commit, both merges, conflict resolution & reload OK');
+
+  await click('[data-lab=sql]');
+  await click('#execute');
+  await wait('#result','고양이');
+  await page.fill('#query','SELCT broken;');
+  await click('#execute');
+  await wait('#result','syntax');
+  await click('[data-lab=http]');
+  for(const [i,code] of [200,200,304,404].entries()){
+    await page.selectOption('#request',{index:i});
+    await click('#send');
+    await wait('#result','HTTP '+code);
+    if(i===1)await wait('#result','본문 없음');
+  }
+  await click('[data-lab=shell]');
+  await cmd('set -o pipefail; false | true');
+  await wait('#exit-code','exit 1');
+  await idle();
+  await click('[data-lab=test]');
+  await cmd('./check.sh HEAD');
+  await wait('#exit-code','exit 0');
+  await wait('#screen','PASS');
+  await idle();
+  await page.setViewportSize({width:390,height:844});
+  await click('#drawer-open');
+  await page.locator('#drawer').waitFor();
+  await capture('narrow');
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  await page.keyboard.press('Escape');
+  console.log('SQLite, HTTP, pipefail, check.sh & narrow viewport OK');
+  page.once('dialog',d=>d.accept());
+  await Promise.all([page.waitForEvent('domcontentloaded'),click('#reset')]);
+  await ready();
+  assert.equal(await page.locator('.node').count(),4);
+  assert.deepEqual(errors,[]);
+  console.log('Reset OK');
+
+  // Reproduce the CI lesson entirely from the commands in the guide.
+  await page.setViewportSize({width:1390,height:900});
+  await click('[data-lab=test]');
+  const example=async id=>{
+    await click('[data-cmd="'+id+'"]');
+    await page.keyboard.press('Enter');
+  };
+  await example('1-3');
+  await wait('#commits','preview 320');
+  await idle();
+  await example('1-4');
+  await wait('#exit-code','exit 1');
+  await wait('#screen','expected 640, got 320');
+  await idle();
+  await example('3-2');
+  await work.waitFor({state:'detached'});
+  await idle();
+  await example('3-3');
+  await wait('#commits','preview 640');
+  await idle();
+  await example('3-4');
+  await wait('#screen',String.raw`PASS\s+HEAD`);
+  await idle();
+  assert.deepEqual(errors,[]);
+  console.log('CI reproduction & recovery OK');
+}finally{
+  await browser.close();
+}
