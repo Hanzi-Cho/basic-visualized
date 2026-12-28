@@ -42,6 +42,8 @@ node --test tests/git.test.mjs
 
 ## 수업 편집
 
+[강의 구현 가이드 · 스테이징 반례, 두 가지 복구와 실제 Git 비교](docs/implementation-guide.md)
+
 | 파일 | 내용 |
 | --- | --- |
 | `public/course.js` | 수업 순서, 장면, 명령, 해설과 문제 |
