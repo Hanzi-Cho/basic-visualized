@@ -85,3 +85,15 @@ assert.equal(Boolean(git('diff', 'HEAD', '--', file)), values[0] !== values[2])
 다음 검증 범위는 4·5강의 그래프다. 같은 줄을 다르게 바꾼 두 브랜치의 충돌을 해결하고 병합 커밋에 부모가 둘인지 확인한다. 리베이스 예제에서는 `main`이 D를 유지하고 `photo`의 새 커밋 부모가 D인지 확인한다. `git rev-list --parents -n 1 HEAD`와 `git rev-parse` 결과로 관계를 검증한다. 예시 문자 ID나 SVG 문자열은 비교 기준으로 삼지 않는다.
 
 [Git diff](https://git-scm.com/docs/git-diff) · [Git commit](https://git-scm.com/docs/git-commit) · [Git restore](https://git-scm.com/docs/git-restore)
+
+## 4. 브랜치 이름과 커밋을 따로 움직인다
+
+[포인터 입문 글](https://insid2embedded.com/c-pointer-basics-note/)에서 값과 그 값을 가리키는 대상을 나눠 그리는 방식을 가져온다. Git의 참조를 메모리 주소로 가르치지 않는다. 아래는 브랜치에 연결된 HEAD 예시다.
+
+[3강 분기](https://basic-visualized.vercel.app/#/git/branch/2)에서 `public/art.js`의 `fork` 그림을 멈춘다. `main`과 `photo`가 모두 B를 가리킬 때 “다음 커밋에 따라 움직일 이름표는 무엇일까요?”라고 묻는다.
+
+1. `git symbolic-ref --short HEAD`로 현재 브랜치가 `photo`임을 확인한다. `git rev-parse main photo`는 같은 커밋 ID를 두 번 보여 준다.
+2. `feature`로 갈 때 C를 그리고 `photo`만 B에서 C로 옮긴다. HEAD는 계속 `photo`를 가리킨다.
+3. `back`에서는 두 브랜치의 끝을 고정하고 HEAD를 `main`으로 옮긴다. 깨끗한 작업 폴더의 파일도 B의 내용으로 바뀐다는 설명을 붙인다.
+
+**확인** · 그림을 꺼도 현재 브랜치와 각 브랜치의 끝을 텍스트로 읽을 수 있어야 한다. [Git symbolic-ref](https://git-scm.com/docs/git-symbolic-ref)
