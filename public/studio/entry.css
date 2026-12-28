@@ -1,0 +1,6 @@
+#launch-studio{display:inline-flex;align-items:center;gap:7px;background:var(--soft);color:var(--purple);padding:10px 14px;border-radius:11px;font-size:14px;font-weight:720;white-space:nowrap}
+#launch-studio:hover{background:var(--purple);color:var(--paper)}
+@media(max-width:1080px){#launch-studio{padding:10px}#launch-studio span{display:none}}
+@media(max-width:740px) and (min-width:410px){#launch-studio span{display:inline}}
+@media(max-width:389px){#launch-studio{padding:6px}.head .brand{font-size:17px;gap:5px}.head .tools{gap:1px}.head .tools .icon{width:31px}}
+.console-link{display:block;text-align:center;padding:10px;color:var(--purple);background:var(--soft);border-radius:10px;font-weight:650}

@@ -12,11 +12,12 @@ export function status([work,index,head]){
 }
 export function laboratory(values,feedback) {
  const [work,index,head]=values;
+ const checks=values.map(n=>n===640);
  const diff=(a,b)=>a===b?'변경 없음':a+' → '+b;
  return `<article class="card lab">
  <div class="row"><span class="badge">직접 실험</span><button data-action="lab" class="exitlab">강의로 돌아가기</button></div>
  <h2>640px를 커밋해 보세요</h2>
- <p>고양이 사진의 너비를 바꾸고, 내 파일과 커밋이 모두 640px가 되게 해 보세요.</p>
+ <p>고양이 사진의 너비를 바꾸고, 작업 파일·스테이징·커밋이 모두 640px가 되게 해 보세요.</p>
  <div class="widths">${[160,320,640].map(n=>`<button data-test="${n}" aria-pressed="${work===n}">${n}px</button>`).join('')}</div>
  <div class="operations">
  <button data-test="add" ${work===index?'disabled':''}>git add</button>
@@ -27,7 +28,9 @@ export function laboratory(values,feedback) {
 ${status(values)||'(변경 없음)'}</pre>
  <div><code>git diff</code><span>${diff(index,work)}</span></div>
  <div><code>git diff --staged</code><span>${diff(head,index)}</span></div></div>
- <div class="outcome" role="status"><strong>${values.every(n=>n===640)?'성공! 세 공간의 값이 모두 같아요.':feedback}</strong>
- <p>작업 파일 ${work===640?'통과':'실패'}　·　커밋 파일 ${head===640?'통과':'실패'}</p></div>
+ <div class="outcome" role="status"><strong>${checks.every(Boolean)?'성공! 세 공간의 값이 모두 같아요.':feedback}</strong>
+ <p>${['작업 파일','스테이징','커밋 파일'].map((name,i)=>name+' '+(checks[i]?'통과':'실패')).join(' · ')}</p></div>
+ <a class="console-link" href="./studio/?lab=git&amp;back=${encodeURIComponent(globalThis.location?.hash || "#/git/staging/3")}">실전 터미널에서 직접 입력하기 →</a>
+ <p>${index===head?'스테이징에 변경이 없어 일반 커밋을 만들 수 없어요.':'지금 git commit을 실행하면 '+index+'px가 기록돼요.'}</p>
  </article>`;
 }
