@@ -3,12 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Basic Visualized · Git 강의실</title>
-  <meta name="description" content="파일을 수정하면 어디가 바뀔까요? Git의 세 공간과 브랜치의 움직임을 직접 관찰하고 결과를 예측하는 한국어 인터랙티브 강의입니다.">
+  <title>Basic Visualized · 개발 기초 강의실</title>
+  <meta name="description" content="Git부터 Gradle, Jenkins, 객체지향, Android와 AAOS까지. 그림과 코드로 결과를 예측하고 조건을 바꿔 보는 한국어 개발 기초 강의입니다.">
   <meta name="theme-color" content="#faf9f6">
   <link rel="icon" href="./mark.svg">
   <link rel="preload" href="./PretendardVariable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./courses.css">
   <script type="module" src="./app.js"></script>
 </head>
 <body>
@@ -18,7 +19,7 @@
       <nav aria-label="주요 메뉴">
         <a id="room" data-icon="book" href="#/git/staging/1">강의실</a>
         <a id="practice" data-icon="target" href="#/practice">연습 문제</a>
-        <a id="reference" data-icon="terminal" href="#/reference">명령어 사전</a>
+        <a id="reference" data-icon="terminal" href="#/reference">개념 사전</a>
       </nav>
       <div class="tools">
         <button id="theme" class="icon" aria-label="어두운 테마"></button>
@@ -26,6 +27,7 @@
       </div>
     </div>
   </header>
+  <div class="wrap strip"><button id="catalog" aria-haspopup="dialog">전체 과목</button><div id="subjects" aria-label="과목 선택"></div><button id="scroll" aria-label="다른 과목 보기"></button></div>
   <main id="app" class="wrap"><noscript>장면과 문제를 보려면 자바스크립트를 켜 주세요.</noscript></main>
   <dialog id="contents" aria-labelledby="course-title"></dialog>
   <div id="notice" role="status"></div>

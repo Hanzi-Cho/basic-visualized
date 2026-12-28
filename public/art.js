@@ -1,5 +1,5 @@
 // Each object is drawn over the same 2:1 isometric base.
-function base([light,face,side]){
+export function base([light,face,side]){
   return `<path d="m8 143 99-49q4-2 8 0l98 49v17q0 4-5 6l-92 46q-6 3-12 0l-91-46q-5-2-5-6z" fill="#292342" opacity=".11" stroke="none"/>
   <path d="M8 131h204v19q0 3-5 6l-91 45q-6 3-12 0l-91-45q-5-3-5-6Z" fill="${face}"/>
   <path d="M110 174v29l97-47q5-3 5-6v-19Z" fill="${side}"/>
